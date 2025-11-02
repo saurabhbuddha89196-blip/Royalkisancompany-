@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Royal Kisan — Safed Chandan Plant</title>
+  <style>
+    body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial;max-width:900px;margin:24px auto;padding:18px}
+    header{background:#0b6623;color:white;padding:16px;border-radius:12px}
+    h1{margin:0;font-size:1.4rem}
+    p.lead{margin:6px 0 0 0;opacity:0.95}
+    .card{border:1px solid #e6e6e6;padding:16px;border-radius:10px;margin-top:16px}
+    label{display:block;margin-top:10px;font-weight:600}
+    input,select,textarea{width:100%;padding:10px;margin-top:6px;border-radius:8px;border:1px solid #ccc}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    button{background:#0b6623;color:white;border:none;padding:12px 14px;border-radius:10px;font-weight:700;cursor:pointer;margin-top:12px}
+    .muted{color:#666;font-size:0.9rem}
+    .price{font-weight:800;font-size:1.2rem}
+    .upi-qr{max-width:240px;border-radius:8px;border:1px solid #ddd;padding:8px;background:white}
+    footer{margin-top:18px;font-size:0.9rem;color:#444}
+    @media(max-width:640px){.row{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Royal Kisan Company — Safed Chandan</h1>
+    <p class="lead">WhatsApp se order bhejein — ₹300 me ek paudha</p>
+  </header>
+
+  <div class="card">
+    <h2>Product</h2>
+    <p class="muted">Safed Chandan paudha (₹300)</p>
+    <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:8px">
+      <div>
+        <div class="price">₹300 प्रति पौधा</div>
+        <div class="muted">(Royal Kisan Company se seedha supply)</div>
+      </div>
+    </div>
+  </div>
+
+  <form id="orderForm" class="card">
+    <h3>Order Form (Hindi)</h3>
+    <label>Naam</label>
+    <input id="name" required placeholder="Aapka poora naam" />
+
+    <label>Mobile number</label>
+    <input id="mobile" required placeholder="10 digit mobile number, jaise 91XXXXXXXXXX" />
+
+    <label>Pin code</label>
+    <input id="pincode" required placeholder="209743" />
+
+    <label>Address</label>
+    <textarea id="address" rows="3" placeholder="Ghar/Street, Gaon/Shehar, Rajya"></textarea>
+
+    <label>Quantity</label>
+    <input id="qty" type="number" min="1" value="1" />
+
+    <label>Customer WhatsApp (Optional)</label>
+    <input id="customerWhats" placeholder="Customer ka WhatsApp (optional)" />
+
+    <button type="submit">Order bhejein (WhatsApp)</button>
+
+    <p class="muted" style="margin-top:10px">Jab aap "Order bhejein" dabayenge, aapke WhatsApp mein seller ko ek pre-filled message khulega. Aapko order details seller tak turant chali jayengi.</p>
+  </form>
+
+  <div id="paymentCard" class="card" style="display:none">
+    <h3>Payment / UPI</h3>
+    <p>Neeche UPI QR scan karke turant pay karein, ya "UPI code WhatsApp par bhejein" button se apne WhatsApp ko UPI text bhej dein.</p>
+    <img id="upiQr" class="upi-qr" src="https://api.qrserver.com/v1/create-qr-code/?data=upi://pay?pa=7503658376-2@axl&pn=Royal%20Kisan&am=0&cu=INR" alt="UPI QR" />
+    <div style="margin-top:10px">
+      <button id="sendUpiToWhats">UPI details apne WhatsApp par bhejein</button>
+    </div>
+    <p class="muted" style="margin-top:8px">Note: agar aap chahte hain ki UPI QR customer ko WhatsApp se bheji jaye, to "UPI details" button dabayen.</p>
+  </div>
+
+  <footer>
+    <strong>Royal Kisan Company</strong> — WhatsApp: 7503658376 | UPI: 7503658376-2@axl
+  </footer>
+
+  <script>
+    const SELLER_WHATSAPP_NUMBER = '917503658376';
+
+    document.getElementById('orderForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const mobile = document.getElementById('mobile').value.trim();
+      const pincode = document.getElementById('pincode').value.trim();
+      const address = document.getElementById('address').value.trim();
+      const qty = parseInt(document.getElementById('qty').value) || 1;
+      const customerWhats = document.getElementById('customerWhats').value.trim();
+
+      if(!name || mobile.length < 10){alert('Kripya sahi naam aur mobile number daaley');return}
+
+      const total = 300 * qty;
+
+      const orderText = encodeURIComponent(
+        `Royal Kisan naya order:%0ANaam: ${name}%0AMobile: ${mobile}%0APincode: ${pincode}%0AAddress: ${address}%0AQuantity: ${qty}%0ATotal: ₹${total}`
+      );
+
+      const waUrl = `https://wa.me/${SELLER_WHATSAPP_NUMBER}?text=${orderText}`;
+      window.open(waUrl, '_blank');
+
+      document.getElementById('paymentCard').style.display = 'block';
+      window.currentOrder = {name,mobile,pincode,address,qty,total,customerWhats};
+    });
+
+    document.getElementById('sendUpiToWhats').addEventListener('click', function(){
+      const ord = window.currentOrder;
+      if(!ord){alert('Kripya pehle order karein');return}
+      const upiMsg = encodeURIComponent(`Namaste ${ord.name},\nKripya ₹${ord.total} Royal Kisan ko UPI se bharen.\nUPI ID: 7503658376-2@axl\n(Ya page par dikh rahe QR ko scan karein)`);
+      if(ord.customerWhats && ord.customerWhats.length>=10){
+        const toCust = `https://wa.me/${ord.customerWhats}?text=${upiMsg}`;
+        window.open(toCust,'_blank');
+      }else{
+        prompt('Copy karein aur apne WhatsApp par paste karke bhejein:', decodeURIComponent(upiMsg));
+      }
+    });
+  </script>
+</body>
+</html>
